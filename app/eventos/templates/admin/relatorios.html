@@ -1,0 +1,68 @@
+{% extends "admin/base_site.html" %}
+{% load formatos %}
+{% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'admin:index' %}">Início</a> › Relatórios</div>{% endblock %}
+{% block extrastyle %}{{ block.super }}
+<style>
+  .totais { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:24px; }
+  .totais div { background:var(--darkened-bg); padding:14px 16px; border-radius:6px; }
+  .totais strong { display:block; font-size:1.6rem; margin-top:4px; }
+  .barra { background:var(--hairline-color); height:8px; border-radius:4px; min-width:120px; }
+  .barra span { display:block; height:100%; border-radius:4px; background:#F26135; }
+  table.relatorio { width:100%; }
+  .num { text-align:right; white-space:nowrap; }
+</style>
+{% endblock %}
+{% block content %}
+<div id="content-main">
+  <div class="totais">
+    <div>Arrecadado (compras pagas)<strong>{{ totais.arrecadado|brl }}</strong></div>
+    <div>Ingressos pagos<strong>{{ totais.ingressos_pagos }}</strong></div>
+    <div>Participantes cadastrados<strong>{{ totais.participantes }}</strong></div>
+    <div>Eventos futuros<strong>{{ totais.eventos_futuros }}</strong></div>
+  </div>
+
+  <div class="module" style="margin-bottom:24px">
+    <h2>Compras por status</h2>
+    <table style="width:100%">
+      <thead><tr><th>Status</th><th class="num">Compras</th><th class="num">Valor</th></tr></thead>
+      <tbody>{% for s in por_status %}
+        <tr><td><a href="{% url 'admin:eventos_comprapagamento_changelist' %}?status_compra__exact={{ s.status_compra|urlencode }}">{{ s.status_compra }}</a></td>
+            <td class="num">{{ s.compras }}</td><td class="num">{{ s.valor|brl }}</td></tr>
+      {% endfor %}</tbody>
+    </table>
+  </div>
+
+  <div class="module">
+    <h2>Vendas por evento</h2>
+    <form method="get" style="padding:10px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <input name="q" value="{{ q }}" placeholder="Buscar evento">
+      <select name="ordem">
+        <option value="arrecadado" {% if ordem == 'arrecadado' %}selected{% endif %}>Maior arrecadação</option>
+        <option value="ocupacao" {% if ordem == 'ocupacao' %}selected{% endif %}>Maior ocupação</option>
+        <option value="data" {% if ordem == 'data' %}selected{% endif %}>Data do evento</option>
+      </select>
+      <input type="submit" value="Aplicar">
+    </form>
+    <table class="relatorio">
+      <thead><tr><th>Evento</th><th>Data</th><th>Local</th><th>Ocupação (pagos + pendentes)</th><th class="num">Pagos</th><th class="num">Arrecadado</th><th class="num">Participantes</th></tr></thead>
+      <tbody>{% for e in pagina %}
+        <tr>
+          <td><a href="{% url 'admin:eventos_evento_change' e.codigo %}">{{ e.nome }}</a><br><small>{{ e.categoria }}</small></td>
+          <td>{{ e.horario_inicio|date:"d/m/Y H:i" }}</td>
+          <td>{{ e.bairro }}</td>
+          <td>{{ e.ocupadas }} / {{ e.capacidade_maxima }} ({{ e.percentual }}%)
+              <div class="barra"><span style="width:{{ e.percentual }}%"></span></div></td>
+          <td class="num">{{ e.pagos }}</td>
+          <td class="num">{{ e.arrecadado|brl }}</td>
+          <td class="num"><a href="{% url 'admin:eventos_participante_changelist' %}?eventos__codigo={{ e.codigo }}">{{ e.participantes }}</a></td>
+        </tr>
+      {% endfor %}</tbody>
+    </table>
+    <p class="paginator">
+      {% if pagina.has_previous %}<a href="?q={{ q|urlencode }}&ordem={{ ordem }}&pagina={{ pagina.previous_page_number }}">‹ Anterior</a>{% endif %}
+      Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}
+      {% if pagina.has_next %}<a href="?q={{ q|urlencode }}&ordem={{ ordem }}&pagina={{ pagina.next_page_number }}">Próxima ›</a>{% endif %}
+    </p>
+  </div>
+</div>
+{% endblock %}

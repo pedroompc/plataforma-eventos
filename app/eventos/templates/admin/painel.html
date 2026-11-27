@@ -1,0 +1,11 @@
+{% extends "admin/index.html" %}
+{% block content %}
+<div class="module" style="margin-bottom:20px">
+  <h2>Relatórios</h2>
+  <p style="padding:8px 12px;margin:0">
+    <a href="{% url 'admin_relatorios' %}"><strong>Vendas e arrecadação por evento</strong></a>
+    — ingressos vendidos × capacidade do local, arrecadação e participantes.
+  </p>
+</div>
+{{ block.super }}
+{% endblock %}

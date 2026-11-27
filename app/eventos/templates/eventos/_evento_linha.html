@@ -1,0 +1,18 @@
+{% load formatos %}<li class="agenda__item">
+  <a class="agenda__link" href="{% url 'eventos:detalhe' evento.codigo %}">
+    <time class="data" datetime="{{ evento.horario_inicio|date:'c' }}">
+      <span class="data__dia">{{ evento.horario_inicio|date:"d" }}</span>
+      <span class="data__mes">{{ evento.horario_inicio|date:"M" }}</span>
+    </time>
+    <span class="agenda__corpo">
+      <span class="agenda__nome">{{ evento.nome }}</span>
+      <span class="agenda__info">
+        <span class="tag tag--{{ evento.categoria|lower }}">{{ evento.categoria }}</span>
+        {{ evento.horario_inicio|date:"l, H\hi" }} em {{ evento.local.bairro }}
+      </span>
+    </span>
+    <span class="agenda__preco">
+      {% if evento.preco_min is not None %}<small>a partir de</small>{{ evento.preco_min|brl }}{% else %}<small>sem ingressos</small>{% endif %}
+    </span>
+  </a>
+</li>

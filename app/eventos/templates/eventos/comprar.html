@@ -1,0 +1,51 @@
+{% extends "eventos/base.html" %}
+{% load formatos %}
+{% block titulo %}Finalizar compra — {{ evento.nome }}{% endblock %}
+{% block conteudo %}
+<div class="pagina pagina--compra">
+  <section class="formulario">
+    <a class="link voltar" href="{% url 'eventos:detalhe' evento.codigo %}">Alterar ingressos</a>
+    <h1 class="pagina__titulo">Seus dados</h1>
+    <p class="nota">Usamos o CPF e o e-mail para você consultar seus ingressos depois. Se você já comprou antes, use os mesmos dados.</p>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for i, q, s in linhas %}<input type="hidden" name="qtd_{{ i.codigo }}" value="{{ q }}">{% endfor %}
+
+      {% if form.non_field_errors %}<div class="erro-geral" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+
+      {% for campo in form %}{% if campo.name != "forma" and campo.name != "bandeira" %}
+        <div class="campo{% if campo.errors %} campo--erro{% endif %}">
+          <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+          {{ campo }}
+          {% for e in campo.errors %}<p class="campo__erro">{{ e }}</p>{% endfor %}
+        </div>
+      {% endif %}{% endfor %}
+
+      <fieldset class="pagamento-opcoes">
+        <legend>Forma de pagamento</legend>
+        {% for radio in form.forma %}
+          <label class="opcao">{{ radio.tag }} {{ radio.choice_label }}</label>
+        {% endfor %}
+        <div class="campo{% if form.bandeira.errors %} campo--erro{% endif %}" data-bandeira data-debito="{{ bandeiras_debito|join:',' }}">
+          <label for="{{ form.bandeira.id_for_label }}">{{ form.bandeira.label }}</label>
+          {{ form.bandeira }}
+          {% for e in form.bandeira.errors %}<p class="campo__erro">{{ e }}</p>{% endfor %}
+          <p class="nota">Por segurança, guardamos apenas a bandeira. Nenhum número de cartão é pedido.</p>
+        </div>
+      </fieldset>
+
+      <button class="botao botao--cheio">Ir para o pagamento</button>
+    </form>
+  </section>
+
+  <aside class="ticket">
+    <h2 class="ticket__titulo">{{ evento.nome }}</h2>
+    <p class="nota">{{ evento.horario_inicio|date:"d/m/Y \à\s H\hi" }} · {{ evento.local.bairro }}</p>
+    <ul class="resumo">
+      {% for i, q, s in linhas %}<li><span>{{ q }}× {{ i.tipo }}</span><span>{{ s|brl }}</span></li>{% endfor %}
+    </ul>
+    <div class="ticket__total"><span>Total</span><strong>{{ total|brl }}</strong></div>
+  </aside>
+</div>
+{% endblock %}

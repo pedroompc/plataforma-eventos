@@ -1,0 +1,43 @@
+{% extends "eventos/base.html" %}
+{% block conteudo %}
+<section class="capa">
+  <div class="capa__in">
+    <h1 class="capa__titulo">Frevo, oficinas, palestras e muito mais em Pernambuco.</h1>
+    <p class="capa__texto">Escolha um evento, garanta seu ingresso em poucos passos e acompanhe suas compras pelo CPF.</p>
+    <form class="busca" action="{% url 'eventos:lista' %}" method="get" role="search">
+      <label class="sr" for="q">Buscar evento pelo nome</label>
+      <input id="q" name="q" type="search" placeholder="Buscar pelo nome do evento">
+      <button class="botao">Buscar</button>
+    </form>
+  </div>
+  <svg class="capa__arcos" viewBox="0 0 400 400" aria-hidden="true">
+    <path d="M200 0A200 200 0 0 0 0 200h80A120 120 0 0 1 200 80Z"/>
+    <path d="M400 200A200 200 0 0 0 200 400h80a120 120 0 0 1 120-120Z"/>
+    <path d="M200 200h200v80H280a80 80 0 0 0-80-80Z" opacity=".55"/>
+  </svg>
+</section>
+
+<section class="secao">
+  <h2 class="secao__titulo">Por categoria</h2>
+  <ul class="categorias">
+    {% for nome, total in categorias %}
+      <li><a class="categoria categoria--{{ nome|lower }}" href="{% url 'eventos:lista' %}?categoria={{ nome|urlencode }}">
+        <span class="categoria__nome">{{ nome }}</span>
+        <span class="categoria__total">{{ total }} evento{{ total|pluralize }}</span>
+      </a></li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="secao">
+  <div class="secao__topo">
+    <h2 class="secao__titulo">Próximos eventos</h2>
+    <a class="link" href="{% url 'eventos:lista' %}">Ver agenda completa</a>
+  </div>
+  {% if proximos %}
+    <ol class="agenda">{% for evento in proximos %}{% include "eventos/_evento_linha.html" %}{% endfor %}</ol>
+  {% else %}
+    <p class="vazio">Nenhum evento futuro cadastrado ainda.</p>
+  {% endif %}
+</section>
+{% endblock %}

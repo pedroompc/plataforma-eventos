@@ -1,0 +1,42 @@
+{% extends "eventos/base.html" %}
+{% load formatos %}
+{% block titulo %}Pagamento — Compra #{{ compra.codigo }}{% endblock %}
+{% block conteudo %}
+<div class="pagina pagina--estreita">
+  <article class="ticket ticket--grande">
+    <p class="status status--{{ compra.status_compra|status_css }}">{{ compra.status_compra }}</p>
+    <h1 class="ticket__titulo">{% if evento %}{{ evento.nome }}{% else %}Compra #{{ compra.codigo }}{% endif %}</h1>
+    {% if evento %}<p class="nota">{{ evento.horario_inicio|date:"l, d/m/Y \à\s H\hi" }} — {{ evento.local.logradouro }}, {{ evento.local.bairro }}</p>{% endif %}
+
+    <ul class="resumo">
+      {% for item in itens %}<li><span>{{ item.quantidade }}× {{ item.ingresso.tipo }}</span><span>{{ item.subtotal|brl }}</span></li>{% endfor %}
+    </ul>
+    <div class="ticket__total"><span>Total</span><strong>{{ compra.valor_total|brl }}</strong></div>
+
+    <dl class="fatos fatos--compacto">
+      <div><dt>Comprador</dt><dd>{{ compra.participante.nome }}</dd></div>
+      <div><dt>Pagamento</dt><dd>{{ compra.tipo_pagamento }}</dd></div>
+      <div><dt>Código</dt><dd>{{ compra.cod_pg }}</dd></div>
+    </dl>
+
+    {% if compra.status_compra == "Pendente" %}
+      <div class="pagar">
+        {% if compra.tipo_pagamento == "PIX" %}
+          <p>Copie o código Pix abaixo no app do seu banco. <strong>Este código é fictício</strong>: esta é uma simulação.</p>
+          <textarea class="pix" readonly rows="3" aria-label="Código Pix copia e cola">{{ pix_copia_cola }}</textarea>
+        {% else %}
+          <p>Pagamento simulado com {{ compra.tipo_pagamento }}. Nenhum valor será cobrado.</p>
+        {% endif %}
+        <form method="post" class="pagar__acoes">
+          {% csrf_token %}
+          <button class="botao botao--cheio" name="acao" value="confirmar">{% if compra.tipo_pagamento == "PIX" %}Confirmar pagamento{% else %}Pagar {{ compra.valor_total|brl }}{% endif %}</button>
+          <button class="botao botao--texto" name="acao" value="cancelar">Cancelar compra</button>
+        </form>
+        <p class="nota">Enquanto a compra estiver pendente, as vagas ficam reservadas para você.</p>
+      </div>
+    {% elif compra.status_compra == "Pago" %}
+      <p class="nota">Guarde o código {{ compra.cod_pg }}. Você também pode consultar esta compra em <a class="link" href="{% url 'eventos:meus_ingressos' %}">Meus ingressos</a>.</p>
+    {% endif %}
+  </article>
+</div>
+{% endblock %}

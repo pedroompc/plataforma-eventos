@@ -1,0 +1,42 @@
+{% extends "eventos/base.html" %}
+{% load formatos %}
+{% block titulo %}Meus ingressos — Plataforma de Eventos{% endblock %}
+{% block conteudo %}
+<div class="pagina pagina--estreita">
+  <h1 class="pagina__titulo">Meus ingressos</h1>
+  <p class="nota">Informe o CPF e o e-mail usados na compra para ver seu histórico.</p>
+  <form method="post" class="consulta" novalidate>
+    {% csrf_token %}
+    {% for campo in form %}
+      <div class="campo{% if campo.errors %} campo--erro{% endif %}">
+        <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+        {{ campo }}
+        {% for e in campo.errors %}<p class="campo__erro">{{ e }}</p>{% endfor %}
+      </div>
+    {% endfor %}
+    <button class="botao botao--cheio">Ver minhas compras</button>
+  </form>
+
+  {% if compras is not None %}
+    <section class="historico" aria-live="polite">
+      {% for compra in compras %}
+        <article class="ticket ticket--linha">
+          <div class="ticket--linha__topo">
+            <p class="status status--{{ compra.status_compra|status_css }}">{{ compra.status_compra }}</p>
+            <span class="nota">Compra #{{ compra.codigo }} em {{ compra.data_hora_compra|date:"d/m/Y H\hi" }}</span>
+          </div>
+          <ul class="resumo">
+            {% for item in compra.itens.all %}
+              <li><span>{{ item.quantidade }}× <a class="link" href="{% url 'eventos:detalhe' item.ingresso.evento.codigo %}">{{ item.ingresso.evento_descricao }}</a><br><small>{{ item.ingresso.evento.horario_inicio|date:"d/m/Y H\hi" }} — {{ item.ingresso.evento.local.bairro }}</small></span><span>{{ item.subtotal|brl }}</span></li>
+            {% endfor %}
+          </ul>
+          <div class="ticket__total"><span>{{ compra.tipo_pagamento }}</span><strong>{{ compra.valor_total|brl }}</strong></div>
+          {% if compra.status_compra == "Pendente" %}<a class="botao" href="{% url 'eventos:pagamento' compra.cod_pg %}">Concluir pagamento</a>{% endif %}
+        </article>
+      {% empty %}
+        <p class="vazio">Nenhuma compra encontrada para esse CPF e e-mail. Confira se digitou os mesmos dados usados na compra.</p>
+      {% endfor %}
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "eventos/base.html" %}
+{% block titulo %}Agenda de eventos — Plataforma de Eventos{% endblock %}
+{% block conteudo %}
+<div class="pagina pagina--lista">
+  <aside class="filtros">
+    <h1 class="pagina__titulo">Agenda</h1>
+    <form method="get" class="filtros__form">
+      <label>Nome<input name="q" type="search" value="{{ f.q }}"></label>
+      <label>Categoria
+        <select name="categoria">
+          <option value="">Todas</option>
+          {% for valor, rotulo in categorias %}<option value="{{ valor }}" {% if f.categoria == valor %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Local ou bairro<input name="local" value="{{ f.local }}" placeholder="Ex.: Boa Viagem"></label>
+      <div class="filtros__datas">
+        <label>De<input name="de" type="date" value="{{ f.de }}"></label>
+        <label>Até<input name="ate" type="date" value="{{ f.ate }}"></label>
+      </div>
+      <label class="check"><input type="checkbox" name="passados" value="1" {% if f.passados %}checked{% endif %}> Incluir eventos encerrados</label>
+      <button class="botao">Filtrar</button>
+      <a class="link" href="{% url 'eventos:lista' %}">Limpar filtros</a>
+    </form>
+  </aside>
+
+  <section class="resultados" aria-live="polite">
+    <p class="resultados__total">{{ pagina.paginator.count }} evento{{ pagina.paginator.count|pluralize }} encontrado{{ pagina.paginator.count|pluralize }}</p>
+    {% if pagina.object_list %}
+      <ol class="agenda">{% for evento in pagina %}{% include "eventos/_evento_linha.html" %}{% endfor %}</ol>
+      {% if pagina.has_other_pages %}
+        <nav class="paginacao" aria-label="Páginas">
+          {% if pagina.has_previous %}<a class="link" href="?{{ query_filtros }}&pagina={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
+          <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+          {% if pagina.has_next %}<a class="link" href="?{{ query_filtros }}&pagina={{ pagina.next_page_number }}">Próxima</a>{% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <p class="vazio">Nenhum evento com esses filtros. Tente outra categoria ou amplie as datas.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

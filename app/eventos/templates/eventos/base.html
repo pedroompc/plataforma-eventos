@@ -1,0 +1,45 @@
+{% load static %}<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Plataforma de Eventos{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Cpath fill=%27%23F26135%27 d=%27M0 40A40 40 0 0 1 40 0v14A26 26 0 0 0 14 40Z%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{% static 'eventos/style.css' %}">
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+  <header class="topo">
+    <div class="topo__in">
+      <a class="marca" href="{% url 'eventos:home' %}">
+        <svg class="marca__arco" viewBox="0 0 40 40" aria-hidden="true"><path d="M0 40A40 40 0 0 1 40 0v14A26 26 0 0 0 14 40Z"/></svg>
+        Plataforma de Eventos
+      </a>
+      <nav class="menu" aria-label="Principal">
+        <a href="{% url 'eventos:lista' %}" {% if request.resolver_match.url_name == 'lista' %}aria-current="page"{% endif %}>Eventos</a>
+        <a href="{% url 'eventos:meus_ingressos' %}" {% if request.resolver_match.url_name == 'meus_ingressos' %}aria-current="page"{% endif %}>Meus ingressos</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    {% if messages %}
+      <div class="avisos" role="status">
+        {% for m in messages %}<p class="aviso aviso--{{ m.tags }}">{{ m }}</p>{% endfor %}
+      </div>
+    {% endif %}
+    {% block conteudo %}{% endblock %}
+  </main>
+
+  <footer class="rodape">
+    <div class="rodape__in">
+      <p>Plataforma de Eventos — Projeto Integrador.</p>
+      <p>Pagamentos simulados para fins acadêmicos. Nenhuma cobrança é feita.</p>
+    </div>
+  </footer>
+  <script src="{% static 'eventos/app.js' %}"></script>
+</body>
+</html>

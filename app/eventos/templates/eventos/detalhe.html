@@ -1,0 +1,50 @@
+{% extends "eventos/base.html" %}
+{% load formatos %}
+{% block titulo %}{{ evento.nome }} — Plataforma de Eventos{% endblock %}
+{% block conteudo %}
+<div class="pagina pagina--detalhe">
+  <article class="evento">
+    <a class="link voltar" href="{% url 'eventos:lista' %}">Voltar para a agenda</a>
+    <span class="tag tag--{{ evento.categoria|lower }}">{{ evento.categoria }}</span>
+    <h1 class="evento__titulo">{{ evento.nome }}</h1>
+    <p class="evento__desc">{{ evento.descricao }}</p>
+
+    <dl class="fatos">
+      <div><dt>Quando</dt><dd>{{ evento.horario_inicio|date:"l, d \d\e F \d\e Y" }}<br>{{ evento.horario_inicio|date:"H\hi" }} às {{ evento.horario_termino|date:"H\hi" }}</dd></div>
+      <div><dt>Onde</dt><dd>{{ evento.local.logradouro }}<br>{{ evento.local.bairro }}, CEP {{ evento.local.cep }}</dd></div>
+      <div><dt>Classificação</dt><dd>{{ evento.classificacao_indicativa }}</dd></div>
+      <div><dt>Organização</dt><dd>{{ evento.organizador.nome }}</dd></div>
+    </dl>
+  </article>
+
+  <aside class="ticket" aria-labelledby="titulo-ingressos">
+    <h2 id="titulo-ingressos" class="ticket__titulo">Ingressos</h2>
+    {% if encerrado %}
+      <p class="vazio">Este evento já foi encerrado.</p>
+    {% elif vagas == 0 %}
+      <p class="vazio">Ingressos esgotados. A capacidade do local foi atingida.</p>
+    {% elif not ingressos %}
+      <p class="vazio">O organizador ainda não cadastrou ingressos.</p>
+    {% else %}
+      <p class="ticket__vagas">{{ vagas }} vaga{{ vagas|pluralize }} restante{{ vagas|pluralize }}</p>
+      <form method="get" action="{% url 'eventos:comprar' evento.codigo %}" data-calcula-total>
+        <ul class="tipos">
+          {% for ingresso in ingressos %}
+          <li class="tipo">
+            <label for="qtd_{{ ingresso.codigo }}">
+              <span class="tipo__nome">{{ ingresso.tipo }}</span>
+              <span class="tipo__preco">{{ ingresso.preco|brl }}</span>
+            </label>
+            <select id="qtd_{{ ingresso.codigo }}" name="qtd_{{ ingresso.codigo }}" data-preco="{{ ingresso.preco|stringformat:'s' }}">
+              {% for n in max_por_tipo %}<option value="{{ n }}">{{ n }}</option>{% endfor %}
+            </select>
+          </li>
+          {% endfor %}
+        </ul>
+        <div class="ticket__total"><span>Total</span><output data-total>R$ 0,00</output></div>
+        <button class="botao botao--cheio">Continuar compra</button>
+      </form>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

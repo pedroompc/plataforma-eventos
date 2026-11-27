@@ -1,0 +1,6 @@
+.env
+__pycache__/
+*.pyc
+.superpowers/
+.playwright-mcp/
+.DS_Store
